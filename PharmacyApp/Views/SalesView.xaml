@@ -1,0 +1,136 @@
+<UserControl x:Class="PharmacyApp.Views.SalesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.4*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!--  Product picker + today's order history  -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="230"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="Bán hàng theo ca" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Chọn sản phẩm — hệ thống tự phân bổ lô theo FEFO (RQ08)." Style="{StaticResource PageSubtitle}"/>
+
+                <Border x:Name="NoShiftBanner" Background="#FDEAEA" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12" Visibility="Collapsed">
+                    <TextBlock Foreground="{StaticResource DangerBrush}" FontSize="12.5" TextWrapping="Wrap" Text="Bạn chưa mở ca làm việc. Vui lòng mở ca ở màn hình 'Ca làm việc' trước khi bán hàng (BR18/FR26)."/>
+                </Border>
+
+                <TextBox x:Name="SearchBox" Height="38" Margin="0,0,0,12" TextChanged="SearchBox_TextChanged" Tag="Tìm sản phẩm theo tên hoặc SKU..."/>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="ProductList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,10" Padding="12" Cursor="Hand" MouseLeftButtonUp="Product_Click" Tag="{Binding}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,6"/>
+                                    <TextBlock Text="{Binding SellingPrice, Converter={StaticResource CurrencyConverter}}" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                                    <TextBlock Text="{Binding TotalQuantityBase, StringFormat='Tồn: {0}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <TextBlock Grid.Row="2" Text="🧾 Đơn hàng hôm nay" Style="{StaticResource SectionHeader}" Margin="0,12,0,8"/>
+
+            <DataGrid Grid.Row="3" x:Name="TodayOrdersGrid" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Mã đơn" Binding="{Binding Id}" Width="70"/>
+                    <DataGridTextColumn Header="Thời gian" Binding="{Binding OrderTime, StringFormat=HH:mm}" Width="70"/>
+                    <DataGridTextColumn Header="Nhân viên" Binding="{Binding StaffName}" Width="1.2*"/>
+                    <DataGridTextColumn Header="Tổng tiền" Binding="{Binding TotalAmount, Converter={StaticResource CurrencyConverter}}" Width="110"/>
+                    <DataGridTemplateColumn Header="Trạng thái" Width="110">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding Status, Converter={StaticResource StatusToBrushConverter}}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Status, Converter={StaticResource StatusToTextConverter}}" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="" Width="110">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="Xem hóa đơn" Style="{StaticResource SecondaryButton}" Padding="8,5" Tag="{Binding}" Click="ViewReceipt_Click"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <!--  Cart  -->
+        <Border Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Stretch">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="🛒 Giỏ hàng" Style="{StaticResource SectionHeader}"/>
+
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Separator Margin="0,10"/>
+                    <Grid>
+                        <TextBlock Text="Tổng tiền" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TotalText" Text="0đ" FontWeight="Bold" FontSize="20" HorizontalAlignment="Right" Foreground="{StaticResource PrimaryBrush}"/>
+                    </Grid>
+                    <TextBlock x:Name="CommissionPreviewText" Text="" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0"/>
+                    <Border x:Name="StockErrorBanner" Background="#FDEAEA" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,10,0,0" Visibility="Collapsed">
+                        <TextBlock x:Name="StockErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
+                    <Button Content="Xác nhận thanh toán" Style="{StaticResource PrimaryButton}" Margin="0,12,0,0" Click="Checkout_Click"/>
+                    <Button Content="Xóa giỏ hàng" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Click="ClearCart_Click"/>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="CartList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="0,10">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="{Binding ProductName}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap"/>
+                                            <Button Content="✕" Style="{StaticResource IconTextButton}" HorizontalAlignment="Right" Foreground="{StaticResource DangerBrush}" Click="RemoveLine_Click" Tag="{Binding}"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding AllocatedLotInfo}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,4"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="−" Width="26" Height="26" Style="{StaticResource SecondaryButton}" Padding="0" Click="DecreaseQty_Click" Tag="{Binding}"/>
+                                                <!--  Editable quantity — type a number directly instead of clicking +/- one at a time.  -->
+                                                <TextBox Text="{Binding Quantity, UpdateSourceTrigger=Explicit}" Width="42" Height="30" Margin="4,0" TextAlignment="Center"
+                                                         VerticalContentAlignment="Center" Tag="{Binding}" LostFocus="QuantityBox_LostFocus" KeyDown="QuantityBox_KeyDown"/>
+                                                <Button Content="+" Width="26" Height="26" Style="{StaticResource SecondaryButton}" Padding="0" Click="IncreaseQty_Click" Tag="{Binding}"/>
+                                                <TextBlock Text="{Binding Unit}" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding LineTotal, Converter={StaticResource CurrencyConverter}}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

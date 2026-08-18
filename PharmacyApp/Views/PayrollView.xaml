@@ -1,0 +1,59 @@
+<UserControl x:Class="PharmacyApp.Views.PayrollView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Bảng lương &amp; Hoa hồng" Style="{StaticResource PageTitle}"/>
+        <TextBlock Text="Lương cứng + hoa hồng theo nhân viên/tháng — chỉ Admin truy cập (RQ17/FR30)." Style="{StaticResource PageSubtitle}"/>
+
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.5*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="💰 Bảng lương tháng " Style="{StaticResource SectionHeader}"/>
+                    <TextBlock Text="Nhấp đúp vào 'Lương cứng' để chỉnh sửa, sau đó bấm Lưu." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,-6,0,10"/>
+                    <DataGrid x:Name="PayrollGrid" Height="220" IsReadOnly="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nhân viên" Binding="{Binding StaffName}" Width="1.6*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Lương cứng" Binding="{Binding BaseSalary, UpdateSourceTrigger=PropertyChanged}" Width="120" IsReadOnly="False"/>
+                            <DataGridTextColumn Header="Hoa hồng ròng" Binding="{Binding NetCommission, Converter={StaticResource CurrencyConverter}}" Width="130" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Tổng nhận" Binding="{Binding Total, Converter={StaticResource CurrencyConverter}}" Width="130" IsReadOnly="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Button Content="Lưu thay đổi lương" Style="{StaticResource PrimaryButton}" Margin="0,10,0,0" Click="SaveSalaries_Click"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="Thao tác cuối kỳ" Style="{StaticResource SectionHeader}"/>
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,12"
+                               Text="Không xóa trực tiếp dữ liệu hoa hồng; chốt kỳ phải lưu trữ/backup trước khi xóa (BR11/FR20)."/>
+                    <Button Content="Chốt kỳ &amp; Lưu trữ" Style="{StaticResource SecondaryButton}" Click="ArchivePeriod_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <TextBlock Text="📜 Chi tiết bản ghi hoa hồng" Style="{StaticResource SectionHeader}"/>
+        <DataGrid x:Name="DetailGrid" Height="300">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Nhân viên" Binding="{Binding StaffName}" Width="1.4*"/>
+                <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="1.8*"/>
+                <DataGridTextColumn Header="Thời gian" Binding="{Binding CreatedAt, StringFormat='dd/MM HH:mm'}" Width="110"/>
+                <DataGridTextColumn Header="Tỷ lệ" Binding="{Binding RatePercent, StringFormat='{}{0}%'}" Width="70"/>
+                <DataGridTextColumn Header="Tiền hoa hồng" Binding="{Binding CommissionAmount, Converter={StaticResource CurrencyConverter}}" Width="120"/>
+                <DataGridTemplateColumn Header="Trạng thái" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding Status, Converter={StaticResource StatusToBrushConverter}}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Status, Converter={StaticResource StatusToTextConverter}}" Foreground="White" FontSize="10.5" FontWeight="SemiBold"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </StackPanel>
+</UserControl>

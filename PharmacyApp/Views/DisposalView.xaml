@@ -1,0 +1,68 @@
+<UserControl x:Class="PharmacyApp.Views.DisposalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="1.4*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="🗑️ Tạo phiếu hủy hàng" Style="{StaticResource SectionHeader}"/>
+                <TextBlock Text="Dành cho thuốc hết hạn/hư hỏng. Không ảnh hưởng doanh thu/hoa hồng (BR23)." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,-6,0,12" TextWrapping="Wrap"/>
+
+                <TextBlock Text="Lô hàng" Style="{StaticResource InputLabel}"/>
+                <ComboBox x:Name="LotCombo" DisplayMemberPath="LotCode"/>
+
+                <TextBlock Text="Số lượng hủy" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                <TextBox x:Name="QuantityBox" Tag="Nhập số lượng cần hủy"/>
+
+                <TextBlock Text="Lý do *" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                <TextBox x:Name="ReasonBox" Height="70" AcceptsReturn="True" TextWrapping="Wrap" Tag="Nhập lý do hủy hàng (hết hạn, hư hỏng...)"/>
+
+                <Border x:Name="DisposalError" Background="#FDEAEA" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,12,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="DisposalErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+                </Border>
+
+                <Button Content="Tạo phiếu hủy" Style="{StaticResource DangerButton}" Margin="0,16,0,0" Click="CreateDisposal_Click"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="Hủy hàng" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Phiếu hủy cần Admin duyệt trước khi trừ kho; mỗi thao tác đều ghi log (RQ12/FR31)." Style="{StaticResource PageSubtitle}"/>
+
+            <DataGrid x:Name="DisposalGrid" Height="500">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="1.6*"/>
+                    <DataGridTextColumn Header="Lô" Binding="{Binding LotCode}" Width="*"/>
+                    <DataGridTextColumn Header="SL hủy" Binding="{Binding Quantity}" Width="70"/>
+                    <DataGridTextColumn Header="Lý do" Binding="{Binding Reason}" Width="1.8*"/>
+                    <DataGridTextColumn Header="Người tạo" Binding="{Binding CreatedBy}" Width="1.1*"/>
+                    <DataGridTemplateColumn Header="Trạng thái" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding Status, Converter={StaticResource StatusToBrushConverter}}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Status, Converter={StaticResource StatusToTextConverter}}" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn x:Name="DisposalActionColumn" Header="" Width="210">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Visibility="{Binding IsPending, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <Button Content="Duyệt" Style="{StaticResource PrimaryButton}" Padding="8,5" Tag="{Binding}" Click="Approve_Click"/>
+                                    <Button Content="Từ chối" Style="{StaticResource SecondaryButton}" Padding="8,5" Margin="6,0,0,0" Tag="{Binding}" Click="Reject_Click"/>
+                                    <Button Content="Hủy phiếu" Style="{StaticResource DangerButton}" Padding="8,5" Margin="6,0,0,0" Tag="{Binding}" Click="CancelRequest_Click"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </Grid>
+</UserControl>

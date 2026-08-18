@@ -1,0 +1,73 @@
+<Window x:Class="PharmacyApp.Views.OrderReceiptWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hóa đơn bán hàng" Height="560" Width="440"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="{StaticResource BackgroundBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Pharmacy Manager" FontWeight="Bold" FontSize="16"/>
+            <TextBlock Text="Hóa đơn bán hàng" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,10"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock x:Name="OrderIdText" Text="Đơn #0000" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="OrderTimeText" Text="" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                    <TextBlock x:Name="StaffText" Text="" FontSize="11.5" HorizontalAlignment="Right"/>
+                    <Border x:Name="StatusBadge" Background="{StaticResource SuccessBrush}" CornerRadius="10" Padding="8,3" Margin="0,4,0,0" HorizontalAlignment="Right">
+                        <TextBlock x:Name="StatusText" Text="Đã thanh toán" Foreground="White" FontSize="10" FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <Separator Margin="0,12"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="LinesList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding ProductName}" FontWeight="SemiBold" FontSize="12.5" TextWrapping="Wrap"/>
+                                    <TextBlock FontSize="11" Foreground="{StaticResource TextSecondaryBrush}">
+                                        <Run Text="{Binding Quantity, Mode=OneWay}"/>
+                                        <Run Text=" "/>
+                                        <Run Text="{Binding Unit, Mode=OneWay}"/>
+                                        <Run Text=" × "/>
+                                        <Run Text="{Binding UnitPrice, Mode=OneWay, StringFormat={}{0:#,##0}đ}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding LineTotal, Converter={StaticResource CurrencyConverter}}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2">
+            <Separator Margin="0,12,0,10"/>
+            <Grid>
+                <TextBlock Text="Tổng cộng" FontWeight="Bold" FontSize="15"/>
+                <TextBlock x:Name="GrandTotalText" Text="0đ" FontWeight="Bold" FontSize="18" HorizontalAlignment="Right" Foreground="{StaticResource PrimaryBrush}"/>
+            </Grid>
+            <TextBlock x:Name="ReturnedText" Text="" FontSize="11.5" Foreground="{StaticResource DangerBrush}" Margin="0,4,0,0" Visibility="Collapsed"/>
+            <Button Content="Đóng" Style="{StaticResource PrimaryButton}" Margin="0,14,0,0" Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

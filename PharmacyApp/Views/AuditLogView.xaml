@@ -1,0 +1,47 @@
+<UserControl x:Class="PharmacyApp.Views.AuditLogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.6*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0">
+            <TextBlock Text="Nhật ký hoạt động" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Theo dõi thao tác quan trọng của nhân viên: nhập hàng, sửa/xóa, hủy đơn, đăng nhập máy khác (RQ20/RQ21)." Style="{StaticResource PageSubtitle}"/>
+
+            <TextBox x:Name="SearchBox" Height="38" Margin="0,0,0,12" TextChanged="SearchBox_TextChanged" Tag="Lọc theo người dùng hoặc hành động..."/>
+
+            <DataGrid x:Name="LogGrid" Height="560">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Thời gian" Binding="{Binding CreatedAt, StringFormat='dd/MM/yyyy HH:mm'}" Width="130"/>
+                    <DataGridTextColumn Header="Người thực hiện" Binding="{Binding AccountName}" Width="1.4*"/>
+                    <DataGridTextColumn Header="Hành động" Binding="{Binding Action}" Width="1.4*"/>
+                    <DataGridTextColumn Header="Đối tượng" Binding="{Binding EntityType}" Width="120"/>
+                    <DataGridTextColumn Header="Chi tiết" Binding="{Binding Details}" Width="2.4*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+
+        <Border Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="🔔 Thông báo" Style="{StaticResource SectionHeader}"/>
+                <ItemsControl x:Name="NotificationList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="0,10">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Type}" FontSize="10.5" Foreground="{StaticResource PrimaryBrush}" FontWeight="Bold"/>
+                                    <TextBlock Text="{Binding Message}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding CreatedAt, StringFormat='dd/MM HH:mm'}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

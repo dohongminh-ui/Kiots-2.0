@@ -1,0 +1,70 @@
+<UserControl x:Class="PharmacyApp.Views.ReturnView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="1.4*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="↩️ Xử lý trả hàng" Style="{StaticResource SectionHeader}"/>
+                <TextBlock Text="Trả hàng chỉ được thực hiện dựa trên đơn đã thanh toán (BR16)." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,-6,0,12" TextWrapping="Wrap"/>
+
+                <TextBlock Text="Chọn đơn gốc (đã thanh toán)" Style="{StaticResource InputLabel}"/>
+                <ComboBox x:Name="OrderCombo" SelectionChanged="OrderCombo_SelectionChanged"/>
+
+                <ItemsControl x:Name="LinesList" Margin="0,12,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="0,8">
+                                <StackPanel>
+                                    <CheckBox Content="{Binding ProductName}" FontWeight="SemiBold" Tag="{Binding}" Checked="LineCheck_Changed" Unchecked="LineCheck_Changed"/>
+                                    <TextBlock Text="{Binding Quantity, StringFormat='Đã bán: {0}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="20,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="NoLinesHint" Text="Đơn này không có chi tiết dòng sản phẩm để trả." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,10,0,0" Visibility="Collapsed"/>
+
+                <TextBlock Text="Lý do trả hàng *" Style="{StaticResource InputLabel}" Margin="0,12,0,4"/>
+                <TextBox x:Name="ReasonBox" Height="60" AcceptsReturn="True" TextWrapping="Wrap" Tag="Nhập lý do trả hàng..."/>
+
+                <CheckBox x:Name="OverLimitCheck" Content="Đơn đã quá thời hạn trả cấu hình (cần Admin duyệt ngoại lệ)" Margin="0,12,0,0" FontSize="12"/>
+
+                <Border x:Name="ReturnError" Background="#FDEAEA" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,12,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="ReturnErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+                </Border>
+
+                <Button Content="Xác nhận trả hàng" Style="{StaticResource PrimaryButton}" Margin="0,16,0,0" Click="ConfirmReturn_Click"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="Trả hàng" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Không tìm thấy đơn gốc → không cho tạo phiếu trả (RQ09)." Style="{StaticResource PageSubtitle}"/>
+
+            <DataGrid x:Name="ReturnHistoryGrid" Height="500">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Mã đơn gốc" Binding="{Binding OrderId}" Width="90"/>
+                    <DataGridTextColumn Header="Nhân viên" Binding="{Binding StaffName}" Width="1.4*"/>
+                    <DataGridTextColumn Header="Thời gian" Binding="{Binding ReturnTime, StringFormat='dd/MM HH:mm'}" Width="110"/>
+                    <DataGridTextColumn Header="Tiền hoàn" Binding="{Binding TotalReturnAmount, Converter={StaticResource CurrencyConverter}}" Width="110"/>
+                    <DataGridTextColumn Header="Lý do" Binding="{Binding Reason}" Width="2*"/>
+                    <DataGridTemplateColumn Header="Trạng thái" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding Status, Converter={StaticResource StatusToBrushConverter}}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Status, Converter={StaticResource StatusToTextConverter}}" Foreground="White" FontSize="10.5" FontWeight="SemiBold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,103 @@
+<UserControl x:Class="PharmacyApp.Views.ProductManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.6*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="Sản phẩm &amp; Giá" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Giá nhập chỉ hiển thị cho Admin (BR01); Staff chỉ xem số lượng và giá bán (RQ07)." Style="{StaticResource PageSubtitle}"/>
+                </StackPanel>
+                <Button x:Name="AddButton" Content="+ Thêm sản phẩm" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Click="AddNew_Click"/>
+            </Grid>
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchBox" Grid.Column="0" Height="38" TextChanged="SearchBox_TextChanged" Tag="Tìm theo tên hoặc SKU..."/>
+                <CheckBox x:Name="ShowInactiveCheck" Grid.Column="2" Content="Hiện sản phẩm ngừng bán" VerticalAlignment="Center" Checked="ShowInactive_Changed" Unchecked="ShowInactive_Changed"/>
+            </Grid>
+
+            <DataGrid x:Name="ProductGrid" Height="510" SelectionChanged="ProductGrid_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="SKU" Binding="{Binding Sku}" Width="90"/>
+                    <DataGridTextColumn Header="Tên sản phẩm" Binding="{Binding Name}" Width="2.2*"/>
+                    <DataGridTextColumn Header="Nhóm" Binding="{Binding Category}" Width="1.4*"/>
+                    <DataGridTextColumn Header="ĐV cơ sở" Binding="{Binding BaseUnit}" Width="80"/>
+                    <DataGridTextColumn x:Name="CostColumn" Header="Giá nhập (Admin)" Binding="{Binding PurchasePrice, Converter={StaticResource CurrencyConverter}}" Width="120"/>
+                    <DataGridTextColumn Header="Giá bán" Binding="{Binding SellingPrice, Converter={StaticResource CurrencyConverter}}" Width="110"/>
+                    <DataGridTextColumn Header="Tồn" Binding="{Binding TotalQuantityBase}" Width="70"/>
+                    <DataGridTemplateColumn Header="Hoa hồng" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding CommissionRatePercent, StringFormat='{}{0}%'}" Visibility="{Binding CommissionEnabled, Converter={StaticResource BoolToVisibilityConverter}}" Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="" Width="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="Ngừng bán" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Visibility="{Binding Active, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+
+        <Border Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+          <Grid>
+            <StackPanel x:Name="DetailPanel" Visibility="Collapsed">
+                <TextBlock x:Name="FormTitle" Text="Chi tiết sản phẩm" Style="{StaticResource SectionHeader}"/>
+
+                <TextBlock Text="Mã SKU" Style="{StaticResource InputLabel}"/>
+                <TextBox x:Name="SkuBox" Tag="VD: PARA500"/>
+
+                <TextBlock Text="Tên sản phẩm" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                <TextBox x:Name="NameBox" Tag="Tên sản phẩm"/>
+
+                <TextBlock Text="Nhóm" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                <TextBox x:Name="CategoryBox" Tag="VD: Giảm đau - Hạ sốt"/>
+
+                <TextBlock Text="Đơn vị cơ sở" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                <TextBox x:Name="BaseUnitBox" Tag="VD: viên, gói, chai"/>
+
+                <TextBlock Text="Giá bán (giá xuất)" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                <TextBox x:Name="SellingPriceBox" Tag="Nhập giá bán (VNĐ)"/>
+
+                <StackPanel x:Name="AdminOnlyPanel" Visibility="Collapsed">
+                    <TextBlock Text="Giá nhập (chi phí — chỉ Admin)" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                    <TextBox x:Name="PurchasePriceBox" Tag="Nhập giá nhập (VNĐ)"/>
+
+                    <CheckBox x:Name="CommissionEnabledBox" Content="Sản phẩm được tính hoa hồng" Margin="0,14,0,0"/>
+                    <TextBlock Text="Tỷ lệ hoa hồng (%)" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                    <TextBox x:Name="CommissionRateBox" Tag="VD: 5"/>
+                </StackPanel>
+
+                <CheckBox x:Name="ActiveBox" Content="Đang bán (bỏ chọn để ngừng bán)" Margin="0,14,0,0" IsChecked="True"/>
+
+                <TextBlock Text="Staff không xem/nhập được giá nhập (BR01/BR12)." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,0" TextWrapping="Wrap" x:Name="StaffHintText" Visibility="Collapsed"/>
+
+                <Border x:Name="FormError" Background="#FDEAEA" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,12,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="FormErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+                </Border>
+
+                <Button x:Name="SaveButton" Content="Lưu thay đổi" Style="{StaticResource PrimaryButton}" Margin="0,18,0,0" Click="Save_Click"/>
+                <Button x:Name="DeleteButton" Content="Ngừng bán sản phẩm" Style="{StaticResource DangerButton}" Margin="0,8,0,0" Click="Delete_Click"/>
+                <Button Content="Hủy" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" Click="CancelForm_Click"/>
+            </StackPanel>
+
+            <TextBlock x:Name="EmptyHint" Text="Chọn một sản phẩm ở danh sách bên trái để xem chi tiết, hoặc bấm '+ Thêm sản phẩm' để tạo mới." Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+          </Grid>
+        </Border>
+    </Grid>
+</UserControl>

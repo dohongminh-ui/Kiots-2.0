@@ -1,0 +1,46 @@
+<UserControl x:Class="PharmacyApp.Views.StocktakeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Kiểm kê" Style="{StaticResource PageTitle}"/>
+        <TextBlock Text="Nhập số lượng thực tế đếm được theo từng lô — hệ thống tự tính chênh lệch (RQ13/RQ14)." Style="{StaticResource PageSubtitle}"/>
+
+        <Border Background="{StaticResource PrimaryLightBrush}" CornerRadius="6" Padding="12" Margin="0,0,0,16">
+            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource PrimaryDarkBrush}"
+                       Text="Nhập số lượng thực tế ở cột 'SL thực tế'. Chênh lệch được tô đỏ nếu khác 0. Chỉ tài khoản có quyền (Admin) mới xác nhận điều chỉnh tồn kho theo số liệu kiểm kê."/>
+        </Border>
+
+        <DataGrid x:Name="StocktakeGrid" Height="480" IsReadOnly="False" CellEditEnding="StocktakeGrid_CellEditEnding" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="2.4*" IsReadOnly="True"/>
+                <DataGridTextColumn Header="ĐV" Binding="{Binding Unit}" Width="70" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Tồn hệ thống" Binding="{Binding SystemQuantity}" Width="120" IsReadOnly="True"/>
+                <DataGridTextColumn Header="SL thực tế" Binding="{Binding ActualQuantity, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+                <DataGridTemplateColumn Header="Chênh lệch" Width="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Difference}" FontWeight="Bold" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasDifference}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+            <Button x:Name="ConfirmButton" Content="Xác nhận điều chỉnh tồn kho" Style="{StaticResource PrimaryButton}" Click="Confirm_Click"/>
+            <Button Content="Tải lại tồn hệ thống" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" Click="Reload_Click"/>
+        </StackPanel>
+        <TextBlock x:Name="StaffHint" Text="Chỉ Admin (người có quyền) mới xác nhận điều chỉnh tồn kho sau kiểm kê (RQ14)." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0" Visibility="Collapsed"/>
+    </StackPanel>
+</UserControl>

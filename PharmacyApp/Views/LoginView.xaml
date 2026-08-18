@@ -1,0 +1,62 @@
+<Window x:Class="PharmacyApp.Views.LoginView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Đăng nhập — Pharmacy Manager" Height="620" Width="980"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize" Background="{StaticResource BackgroundBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!--  Branding panel  -->
+        <Border Grid.Column="0" Background="{StaticResource BrandPanelBrush}">
+            <StackPanel VerticalAlignment="Center" Margin="56">
+                <Border Background="{StaticResource PrimaryBrush}" Width="56" Height="56" CornerRadius="14" HorizontalAlignment="Left">
+                    <TextBlock Text="Rx" Foreground="White" FontWeight="Bold" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="Pharmacy Internal" Foreground="White" FontSize="30" FontWeight="Bold" Margin="0,24,0,0"/>
+                <TextBlock Text="Inventory &amp; Sales Management" Foreground="White" FontSize="30" FontWeight="Bold"/>
+                <TextBlock Text="Desktop App • Local / Offline" Foreground="#8A93A3" FontSize="13" Margin="0,14,0,0"/>
+                <TextBlock Foreground="#C9CFD8" FontSize="13" Margin="0,26,0,0" TextWrapping="Wrap" LineHeight="22">
+                    Bán hàng theo ca • Quản lý lô &amp; hạn sử dụng (FEFO)
+                    <LineBreak/>Phân quyền Admin/Staff • Kiểm kê thông minh
+                    <LineBreak/>Hoa hồng theo sản phẩm • Trả/hủy hàng có kiểm soát
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!--  Form panel  -->
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="60">
+            <TextBlock Text="Đăng nhập" Style="{StaticResource PageTitle}" FontSize="26"/>
+            <TextBlock Text="Sử dụng tài khoản được Admin cấp để truy cập hệ thống." Style="{StaticResource PageSubtitle}"/>
+
+            <TextBlock Text="Tài khoản" Style="{StaticResource InputLabel}" Margin="0,14,0,4"/>
+            <TextBox x:Name="UsernameBox" Tag="Nhập tên đăng nhập, ví dụ: admin"/>
+
+            <TextBlock Text="Mật khẩu" Style="{StaticResource InputLabel}" Margin="0,14,0,4"/>
+            <Grid>
+                <PasswordBox x:Name="PasswordBox" KeyDown="PasswordBox_KeyDown" PasswordChanged="PasswordBox_PasswordChanged" GotFocus="PasswordBox_FocusChanged" LostFocus="PasswordBox_FocusChanged"/>
+                <TextBlock x:Name="PasswordPlaceholder" Text="Nhập mật khẩu" Margin="10,8" Foreground="#9AA1AC" FontStyle="Italic" IsHitTestVisible="False" VerticalAlignment="Center"/>
+            </Grid>
+
+            <CheckBox x:Name="UnknownDeviceCheck" Content="Mô phỏng đăng nhập từ thiết bị chưa đăng ký (RQ02/RQ03)" Margin="0,14,0,0" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+
+            <Border x:Name="ErrorBanner" Background="#FDEAEA" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,14,0,0" Visibility="Collapsed">
+                <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+            </Border>
+
+            <Button Content="Đăng nhập" Style="{StaticResource PrimaryButton}" Margin="0,20,0,0" Click="Login_Click" HorizontalAlignment="Stretch"/>
+
+            <Border Background="{StaticResource PrimaryLightBrush}" CornerRadius="6" Padding="12" Margin="0,22,0,0">
+                <StackPanel>
+                    <TextBlock Text="Tài khoản demo" FontWeight="SemiBold" FontSize="12"/>
+                    <TextBlock FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap">
+                        <Run Text="admin"/><Run Text=" (Quản trị viên) — bất kỳ mật khẩu"/><LineBreak/>
+                        <Run Text="quan.pt"/><Run Text=" hoặc "/><Run Text="minh.dh"/><Run Text=" (Nhân viên) — bất kỳ mật khẩu"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,133 @@
+<UserControl x:Class="PharmacyApp.Views.PurchaseOrderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="1.5*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="📥 Tạo phiếu nhập" Style="{StaticResource SectionHeader}"/>
+                <TextBlock Text="Staff nhập số lượng/đơn vị/HSD — không có trường giá nhập (BR12)." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,-6,0,12" TextWrapping="Wrap"/>
+
+                <TextBlock Text="Sản phẩm" Style="{StaticResource InputLabel}"/>
+                <ComboBox x:Name="ProductCombo" DisplayMemberPath="Name"/>
+
+                <TextBlock Text="Mã lô (tùy chọn)" Style="{StaticResource InputLabel}" Margin="0,10,0,4"/>
+                <TextBox x:Name="LotCodeBox" Tag="Để trống để tự sinh mã lô"/>
+
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Số lượng" Style="{StaticResource InputLabel}"/>
+                        <TextBox x:Name="QuantityBox" Tag="Nhập số lượng"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Hạn sử dụng *" Style="{StaticResource InputLabel}"/>
+                        <DatePicker x:Name="ExpiryPicker"/>
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name="AdminCostPanel" Visibility="Collapsed" Margin="0,14,0,0" Background="{StaticResource PrimaryLightBrush}" CornerRadius="6" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="Giá nhập (Admin xác nhận ngay khi tạo, tùy chọn)" Style="{StaticResource InputLabel}"/>
+                        <TextBox x:Name="AdminCostBox" Tag="Nhập giá nhập (VNĐ), có thể để trống"/>
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="FormError" Background="#FDEAEA" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,12,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="FormErrorText" Foreground="{StaticResource DangerBrush}" FontSize="12" TextWrapping="Wrap"/>
+                </Border>
+
+                <Button Content="Lưu phiếu nhập" Style="{StaticResource PrimaryButton}" Margin="0,16,0,0" Click="SavePurchase_Click"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="Nhập hàng" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Phiếu chỉ tăng tồn khả dụng sau khi Admin xác nhận giá (RQ05)." Style="{StaticResource PageSubtitle}"/>
+
+            <TextBlock Text="⏳ Chờ Admin xác nhận giá" Style="{StaticResource SectionHeader}"/>
+            <DataGrid x:Name="PendingGrid" MaxHeight="200" Margin="0,0,0,12">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="2*"/>
+                    <DataGridTextColumn Header="Lô" Binding="{Binding LotCode}" Width="*"/>
+                    <DataGridTextColumn Header="SL" Binding="{Binding Quantity}" Width="55"/>
+                    <DataGridTextColumn Header="HSD" Binding="{Binding ExpiryDate, StringFormat=dd/MM/yyyy}" Width="90"/>
+                    <DataGridTextColumn Header="Người tạo" Binding="{Binding ReceivedBy}" Width="110"/>
+                    <DataGridTemplateColumn x:Name="ConfirmActionColumn" Header="" Width="230">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Xác nhận giá →" Style="{StaticResource SecondaryButton}" Padding="8,5" Tag="{Binding}" Click="SelectLotForConfirm_Click"/>
+                                    <Button Content="Hủy phiếu" Style="{StaticResource DangerButton}" Padding="8,5" Margin="6,0,0,0" Tag="{Binding}" Click="RejectLot_Click"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!--  Confirm-price form lives OUTSIDE the DataGrid on purpose — a plain TextBox in normal page
+                  flow, same as every other input in the app, avoiding any DataGrid-cell rendering quirks.
+                  This TextBox deliberately bypasses the shared app-wide TextBox style (Style="{x:Null}")
+                  and sets every visual property locally, with its own hand-rolled placeholder, so nothing
+                  about the shared theme can be involved if text still doesn't show.  -->
+            <Border x:Name="ConfirmPanel" Visibility="Collapsed" Background="{StaticResource PrimaryLightBrush}" BorderBrush="{StaticResource PrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Xác nhận giá nhập" FontWeight="SemiBold" FontSize="16"/>
+                    <TextBlock x:Name="ConfirmLotLabel" Text="" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,12" TextWrapping="Wrap"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0">
+                            <TextBox x:Name="ConfirmCostBox" Style="{x:Null}"
+                                     Height="46" FontSize="20" Padding="14,10"
+                                     Background="#FFFFFF" Foreground="#000000" CaretBrush="#000000"
+                                     BorderBrush="#4B5563" BorderThickness="2"
+                                     VerticalContentAlignment="Center"
+                                     TextChanged="ConfirmCostBox_TextChanged"/>
+                            <TextBlock x:Name="ConfirmCostPlaceholder" Text="Nhập giá nhập (VNĐ)"
+                                       FontSize="20" Foreground="#9AA1AC" FontStyle="Italic"
+                                       Margin="16,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        </Grid>
+                        <Button Grid.Column="2" Content="Xác nhận" Style="{StaticResource PrimaryButton}" FontSize="14" Padding="16,10" Click="ConfirmCostSave_Click"/>
+                        <Button Grid.Column="4" Content="Hủy" Style="{StaticResource SecondaryButton}" FontSize="14" Padding="16,10" Click="ConfirmCostCancel_Click"/>
+                    </Grid>
+                    <TextBlock x:Name="ConfirmError" Text="" Foreground="{StaticResource DangerBrush}" FontSize="12.5" Margin="0,8,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="📋 Lịch sử nhập hàng gần đây" Style="{StaticResource SectionHeader}"/>
+            <DataGrid x:Name="HistoryGrid" MaxHeight="260">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="2*"/>
+                    <DataGridTextColumn Header="Lô" Binding="{Binding LotCode}" Width="*"/>
+                    <DataGridTextColumn Header="SL" Binding="{Binding Quantity}" Width="60"/>
+                    <DataGridTextColumn Header="HSD" Binding="{Binding ExpiryDate, StringFormat=dd/MM/yyyy}" Width="90"/>
+                    <DataGridTemplateColumn Header="Trạng thái" Width="140">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding Status, Converter={StaticResource StatusToBrushConverter}}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Status, Converter={StaticResource StatusToTextConverter}}" Foreground="White" FontSize="10.5" FontWeight="SemiBold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </Grid>
+</UserControl>

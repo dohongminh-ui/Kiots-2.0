@@ -1,0 +1,24 @@
+<UserControl x:Class="PharmacyApp.Views.CommissionConfigView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Cấu hình hoa hồng" Style="{StaticResource PageTitle}"/>
+        <TextBlock Text="Đánh dấu sản phẩm được hưởng hoa hồng và đặt tỷ lệ % riêng cho từng sản phẩm (RQ15)." Style="{StaticResource PageSubtitle}"/>
+
+        <TextBox x:Name="SearchBox" Height="38" Margin="0,0,0,12" TextChanged="SearchBox_TextChanged" Tag="Tìm theo tên sản phẩm..."/>
+
+        <DataGrid x:Name="CommissionGrid" Height="520" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Sản phẩm" Binding="{Binding Name}" Width="2.2*" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Nhóm" Binding="{Binding Category}" Width="1.4*" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Giá bán" Binding="{Binding SellingPrice, Converter={StaticResource CurrencyConverter}}" Width="110" IsReadOnly="True"/>
+                <DataGridCheckBoxColumn Header="Tính hoa hồng" Binding="{Binding CommissionEnabled, UpdateSourceTrigger=PropertyChanged}" Width="110"/>
+                <DataGridTextColumn Header="Tỷ lệ (%)" Binding="{Binding CommissionRatePercent, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+            <Button Content="Lưu cấu hình" Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

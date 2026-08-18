@@ -1,0 +1,46 @@
+<UserControl x:Class="PharmacyApp.Views.BackupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <Grid>
+            <StackPanel>
+                <TextBlock Text="Sao lưu &amp; Khôi phục" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Backup định kỳ, kiểm tra restore; khôi phục chỉ dành cho Admin (RQ26/FR27/BR20)." Style="{StaticResource PageSubtitle}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="Sao lưu ngay" Style="{StaticResource PrimaryButton}" Click="BackupNow_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Background="{StaticResource PrimaryLightBrush}" CornerRadius="6" Padding="12" Margin="0,0,0,16">
+            <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource PrimaryDarkBrush}"
+                       Text="Điểm cần xác nhận trước UAT: tần suất backup, số bản giữ (retention), nơi lưu bản sao (tách khỏi máy chạy ứng dụng nếu khả thi), và người có quyền restore."/>
+        </Border>
+
+        <DataGrid x:Name="BackupGrid" Height="440">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Thời gian" Binding="{Binding CreatedAt, StringFormat='dd/MM/yyyy HH:mm'}" Width="140"/>
+                <DataGridTextColumn Header="Loại" Binding="{Binding BackupType}" Width="150"/>
+                <DataGridTextColumn Header="Tệp" Binding="{Binding FileReference}" Width="1.6*"/>
+                <DataGridTextColumn Header="Checksum" Binding="{Binding Checksum}" Width="120"/>
+                <DataGridTemplateColumn Header="Trạng thái" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding Status, Converter={StaticResource StatusToBrushConverter}}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Status}" Foreground="White" FontSize="10.5" FontWeight="SemiBold"/>
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Người tạo" Binding="{Binding CreatedBy}" Width="1.2*"/>
+                <DataGridTemplateColumn Header="" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Khôi phục" Style="{StaticResource SecondaryButton}" Padding="8,4" Tag="{Binding}" Click="Restore_Click"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </StackPanel>
+</UserControl>

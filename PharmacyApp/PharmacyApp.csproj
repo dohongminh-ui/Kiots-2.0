@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PharmacyApp</RootNamespace>
+    <AssemblyName>PharmacyApp</AssemblyName>
+    <ApplicationIcon></ApplicationIcon>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+</Project>

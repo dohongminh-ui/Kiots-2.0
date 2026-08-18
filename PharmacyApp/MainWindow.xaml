@@ -1,0 +1,74 @@
+<Window x:Class="PharmacyApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Pharmacy Manager — Quản lý Nhà thuốc" Height="820" Width="1360"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource BackgroundBrush}"
+        MinHeight="640" MinWidth="1080">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!--  ============ SIDEBAR ============  -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource SidebarBorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top" Margin="20,22,20,26">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="{StaticResource PrimaryBrush}" Width="34" Height="34" CornerRadius="8">
+                            <TextBlock Text="Rx" Foreground="White" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Pharmacy Manager" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="14"/>
+                            <TextBlock Text="Local / Offline" Foreground="{StaticResource SidebarTextMutedBrush}" FontSize="10.5"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom" Margin="16,10,16,18" Padding="12" CornerRadius="8" Background="{StaticResource SidebarHoverBrush}" BorderBrush="{StaticResource SidebarBorderBrush}" BorderThickness="1">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="30" Height="30" CornerRadius="15" Background="{StaticResource PrimaryBrush}">
+                                <TextBlock x:Name="AvatarText" Text="A" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="UserNameText" Text="—" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="UserRoleText" Text="—" Foreground="{StaticResource SidebarTextMutedBrush}" FontSize="10.5"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Content="Đăng xuất" Style="{StaticResource SecondaryButton}" Margin="0,10,0,0" Click="Logout_Click" Background="White" Foreground="{StaticResource SidebarTextBrush}" BorderBrush="{StaticResource SidebarBorderBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="NavPanel" Margin="0,0,0,10"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!--  ============ CONTENT ============  -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1">
+                <Grid Margin="24,0">
+                    <TextBlock x:Name="PageHeaderText" Text="Tổng quan" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Border x:Name="ShiftBadge" Background="{StaticResource PrimaryLightBrush}" CornerRadius="14" Padding="12,6" Margin="0,0,12,0" Visibility="Collapsed">
+                            <TextBlock x:Name="ShiftBadgeText" Text="Ca: chưa mở" FontSize="12" Foreground="{StaticResource PrimaryDarkBrush}" FontWeight="SemiBold"/>
+                        </Border>
+                        <Button Content="🔔" FontSize="15" Style="{StaticResource IconTextButton}" Click="Notifications_Click" Margin="0,0,4,0" ToolTip="Thông báo (Admin)"/>
+                        <Border x:Name="NotifDot" Width="8" Height="8" CornerRadius="4" Background="{StaticResource DangerBrush}" Margin="-14,-14,0,0" VerticalAlignment="Top"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ContentControl x:Name="ContentHost" Margin="24"/>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

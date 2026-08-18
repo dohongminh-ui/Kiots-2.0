@@ -1,0 +1,95 @@
+<UserControl x:Class="PharmacyApp.Views.AdminDashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Xin chào, Admin 👋" Style="{StaticResource PageTitle}"/>
+        <TextBlock Text="Tổng quan tồn kho, doanh thu, lợi nhuận và hoa hồng (RQ24)." Style="{StaticResource PageSubtitle}"/>
+
+        <UniformGrid Columns="4" Rows="1">
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="GIÁ TRỊ TỒN KHO" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="InventoryValueText" Text="0đ" FontSize="24" FontWeight="Bold" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="InventoryQtyText" Text="0 sản phẩm" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="DOANH THU HÔM NAY" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="RevenueTodayText" Text="0đ" FontSize="24" FontWeight="Bold" Margin="0,6,0,0" Foreground="{StaticResource SuccessBrush}"/>
+                    <TextBlock x:Name="OrderCountText" Text="0 đơn" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="LỢI NHUẬN ƯỚC TÍNH" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="ProfitText" Text="0đ" FontSize="24" FontWeight="Bold" Margin="0,6,0,0" Foreground="{StaticResource InfoBrush}"/>
+                    <TextBlock Text="Chỉ Admin xem được (BR02)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="HOA HỒNG THÁNG NÀY" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="CommissionText" Text="0đ" FontSize="24" FontWeight="Bold" Margin="0,6,0,0" Foreground="{StaticResource PrimaryBrush}"/>
+                    <TextBlock Text="Cộng dồn theo nhân viên (RQ16)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.3*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="⏰ Cảnh báo hạn sử dụng (RQ22/RQ23)" Style="{StaticResource SectionHeader}"/>
+                    </Grid>
+                    <DataGrid x:Name="ExpiryGrid" MaxHeight="300">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="2*"/>
+                            <DataGridTextColumn Header="Lô" Binding="{Binding LotCode}" Width="*"/>
+                            <DataGridTextColumn Header="HSD" Binding="{Binding ExpiryDate, StringFormat=dd/MM/yyyy}" Width="*"/>
+                            <DataGridTextColumn Header="SL còn" Binding="{Binding Quantity}" Width="60"/>
+                            <DataGridTemplateColumn Header="Mốc" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{Binding Bucket, Converter={StaticResource ExpiryBucketToBrushConverter}}" CornerRadius="10" Padding="8,3" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding Bucket, Converter={StaticResource ExpiryBucketToTextConverter}}" Foreground="White" FontSize="10.5" FontWeight="SemiBold"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <TextBlock Text="📜 Hoạt động gần đây" Style="{StaticResource SectionHeader}"/>
+                    <ItemsControl x:Name="ActivityList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="0,8">
+                                    <StackPanel>
+                                        <TextBlock FontSize="12.5" FontWeight="SemiBold">
+                                            <Run Text="{Binding AccountName, Mode=OneWay}"/>
+                                            <Run Text=" — "/>
+                                            <Run Text="{Binding Action, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Details}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        <TextBlock Text="{Binding CreatedAt, StringFormat='dd/MM HH:mm'}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>
